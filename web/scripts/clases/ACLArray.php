@@ -1,5 +1,5 @@
 <?php
-
+include "ACLBase.php";
     class ACLArray extends ACLBase
     {
         /**
@@ -124,7 +124,7 @@
            foreach($this->_roles as $index=>$valor)
             {
                 foreach($valor as $indi=>$campo){
-                        if($valor==$codRole){
+                        if($valor["cod"]==$codRole){
                         $estado= true;
                         break;
                     }
@@ -300,13 +300,14 @@
             $codigo=$this->getCodUsuario($nick);
             
 			//establecer el metodo de encriptado
-            $contrasena= password_hash($contrasena,PASSWORD_BCRYPT);
+            
 
-            if ($this->_usuarios[$codigo]["contrasenia"]!=$contrasena)
-                 return false;
+            //Al hacerlo de esta forma simpre dara como resultado que la contraseña no coincide
+           /* if ($this->_usuarios[$codigo]["contrasenia"]!=$contrasena)
+                 return false;*/
                 
             // es valido
-            return true; 
+            return password_verify($contrasena,$this->_usuarios[$codigo]["contrasenia"]); 
         }
 
          /**
@@ -334,8 +335,9 @@
                     }
 
                     return $permiso;
-        }
+        }/**
 
+    
         /**
          * Función que devuelve los permisos de un usuario
          *
@@ -345,7 +347,11 @@
          */
         function getPermisos(int $codUsuario):array|false
         {
+            foreach($this->_roles as $index=>$valor){
+                if($valor["cod"]===$codUsuario)return $valor["permisos"];
+            }
 
+            return false;
 
         }
 

@@ -42,6 +42,7 @@ class Acceso {
      {
          $_SESSION["acceso"]["validado"]=false;
      }
+     return true;
     }
     
     /**
@@ -118,6 +119,11 @@ class Acceso {
      * @return boolean Devuelve true si hay usuario registrado. False en caso contrario
      */
     public function hayUsuario():bool {
+
+    if ($this->_validado && $this->_nick !== "") return true;
+    return false;
+        
+        
      }
     
     
@@ -128,7 +134,7 @@ class Acceso {
      * @return bool Devuelve true si hay usuario registrado y tiene el permiso indicado
      */
     public function puedePermiso(int $numero):bool {
-       
+       return ($this->_permisos[$numero])?true:false;
     }
     
     
@@ -143,7 +149,7 @@ class Acceso {
       */
     public function getNick():string|false 
     { 
-       
+      return ($this->_nick)?$this->_nick:false;
     }
   
     /**

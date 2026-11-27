@@ -1,5 +1,10 @@
 <?php
-include_once(dirname(__FILE__) . "/cabecera.php");
+include "../../scripts/clases/Acceso.php";
+
+$acceso=new Acceso();
+if(!$acceso->hayUsuario()) header("Location:"."../../../index.php");
+
+include_once(dirname(__FILE__) . "../../../cabecera.php");
 //controlador
 $barra=[
     [
@@ -37,10 +42,22 @@ function cabecera()
 function cuerpo()
 {
 ?>
-    <br><br>
+   
     
-    Hola, estás en Index.php wecwecw
-    <br>
-    <a href="/aplicacion/plantilla/index.php">ir a otro index</a>
+<?php
+    echo "Login Correctamente";
+}
+
+
+function login(){
+
+?>
+  <form action="cabecera.php" method="post" class="mi-formulario">
+      <label for="">Usuario:</label>
+      <input type="text" name="user"><br>
+      <label for="">Contraseña:</label>
+      <input type="text" name="password"><br>
+      <button type="submit" name="btLogin">Acceder</button>
+  </form>
 <?php
 }

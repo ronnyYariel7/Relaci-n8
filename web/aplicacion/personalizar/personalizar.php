@@ -1,4 +1,5 @@
 <?php
+include "../../scripts/clases/Acceso.php";
 //Obtenemos el valor de la Cookie si no está creada se le asigna Blanco
 // y negro por defecto
 $fondo=(!isset($_COOKIE["Fondo"]))?"white":$_COOKIE["Fondo"];
@@ -43,8 +44,11 @@ if(isset($_POST["btColores"]))
         
     }
 
-    
+$acceso=new Acceso();
+if(!$acceso->hayUsuario()) header("Location:"."./index.php");
 include_once(dirname(__FILE__) . "../../../cabecera.php");
+
+
     
 $usuario=getenv("MYSQL_USER");
 
