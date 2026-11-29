@@ -35,14 +35,16 @@ include "ACLBase.php";
             //añade los roles
             $this->anadirRole("normales",[1=>true]);
             $this->anadirRole("administradores",[1=>true,2=>true]);
-            
+            $this->anadirRole("invitados"); 
             //añade los usuario
             $this->anadirUsuario("Es usuario alumno","alumno","alum",
                                       $this->getCodRole("normales"));
             $this->anadirUsuario("Es usuario profesor","profesor","profe",
                                       $this->getCodRole("administradores"));
-            $this->anadirUsuario("Vicente Tejero","vicente","profesor",
+            $this->anadirUsuario("Ronny","ronny","yariel",
                                       $this->getCodRole("administradores"));
+            $this->anadirUsuario("Invitado","invitado","1234",
+                          $this->getCodRole("invitados"));
 
         }
 
@@ -320,21 +322,11 @@ include "ACLBase.php";
          */
         function getPermiso(int $codUsuario, int $numero):bool
         {
-                $permiso=false;
+                $permiso=$this->getPermisos($codUsuario);
 
-                foreach($this->_usuarios as $index=>$usuario)
-                    {
-                        if($usuario["cod"]===$codUsuario){
-                            $codRol=$usuario["cod_role"];
-
-                            foreach($this->_roles as $in=>$rol){
-                                    if($rol["permisos"][$numero])$permiso=true;
-                            }
-                            
-                        }
-                    }
-
-                    return $permiso;
+                if($permiso && $permiso[$numero])return true;
+                else return false;
+                    
         }/**
 
     
@@ -347,12 +339,10 @@ include "ACLBase.php";
          */
         function getPermisos(int $codUsuario):array|false
         {
-            foreach($this->_roles as $index=>$valor){
-                if($valor["cod"]===$codUsuario)return $valor["permisos"];
-            }
+           if (!$this->existeCodUsuario($codUsuario))return false;
 
-            return false;
-
+            // los permisos del usuario son los de su role
+            return $this->getPermisosRole($this->_usuarios[$codUsuario]["cod_role"]);
         }
 
         /**
@@ -379,7 +369,10 @@ include "ACLBase.php";
          */
         function getBorrado(int $codUsuario):bool
         {
+            if (!$this->existeCodUsuario($codUsuario))
+                 return false;
 
+                 return $this->_usuarios[$codUsuario]["borrado"];
 
         }
 
@@ -425,7 +418,13 @@ include "ACLBase.php";
          */
         function setContrasenia(int $codUsuario, string $contrasenia):bool
         {
+             if (!$this->existeCodUsuario($codUsuario))
+                 return false;
 
+                // la contraseña se guarda cifrada, igual que en anadirUsuario
+                $this->_usuarios[$codUsuario]["contrasenia"]=password_hash($contrasenia,PASSWORD_BCRYPT);
+
+                return true;
 
         }
 
@@ -459,7 +458,14 @@ include "ACLBase.php";
          */
         function setUsuarioRole(int $codUsuario, int $role):bool
         {
- 
+                if (!$this->existeCodUsuario($codUsuario))
+                    return false;
+
+                if (!$this->existeRole($role))return false;
+
+                $this->_usuarios[$codUsuario]["cod_role"]=$role;
+
+                return true;
 
         }
 
@@ -471,7 +477,12 @@ include "ACLBase.php";
          */
         function dameUsuarios():array
         {
+            $usuarios=[];
 
+            foreach($this->_usuarios as $clave=>$usuario)
+                $usuarios[$clave]=$usuario["nick"];
+
+            return $usuarios;
         }
 
         /**

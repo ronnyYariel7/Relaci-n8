@@ -1,5 +1,7 @@
 <?php
 
+
+
 function paginaError($mensaje)
 {
 
@@ -11,7 +13,7 @@ function paginaError($mensaje)
   echo $mensaje;
   echo "<br />\n";
   echo "<br />\n";  echo "<br />\n";
-  echo "<a href='/index.php'>Ir a la pagina principal</a>\n";
+ 
   
   finCuerpo();  
 }
@@ -29,6 +31,7 @@ function inicioCabecera($titulo)
             <meta http-equiv="X-UA-Compatible"  content="IE=edge,chrome=1">
 
         <title><?php echo $titulo ?></title>
+     
         <meta name="description" content="">
         <meta name="author" content="Administrador">
 
@@ -60,19 +63,28 @@ function inicioCuerpo($cabecera,array $ubicacion=[])
             <header>
 
                 <!-- Enlace con la imagen que lleva al index principal -->
-                <a href="/index.php" title="Ir a la página principal">
+                <a href="../personalizar/index.php" title="Ir a la página principal">
                     <img src="/imagenes/favicon.png" alt="Inicio" style="height: 40px; border: 0;">
                 </a>
 
            <h1 id="titulo"><?php echo $cabecera;?></h1>
             </header>
             
+               <?php if ($acceso->hayUsuario()){ ?>
+                <h3>Usuario: <?= $acceso->getNick()?></h3>
+                <form action="../sesion/logout.php" method="post">
+                    <button type="submit" name="btcerrarSesion">Cerrar Sesión</button>
+                </form>
+            <?php } ?>
+
+        
+
             <div id="barraLogin">
                 
             </div>
             <div id="barraMenu">
                 <ul>
-                 </ul> 
+                </ul> 
                 
             </div>
             
@@ -102,18 +114,18 @@ function inicioCuerpo($cabecera,array $ubicacion=[])
                             
                         }
                         
-                    }
+                  
                 ?>
             </div>
 <?php   
-
+  }
 
 function finCuerpo()
 {
 ?>
                 <br />
                 <br />
-            </div>
+            
             <footer>
                 <hr width="90%"  />  
                 <div>

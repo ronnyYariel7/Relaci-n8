@@ -1,13 +1,15 @@
 <?php
 include "../clases/RegistroTexto.php";
-//Iniciamos la sesión
+include_once(dirname(__FILE__) . "../../../cabecera.php");
+//Comprobamos si inicio sesión
+if(!$acceso->hayUsuario()){ header("Location:"."../../../index.php");exit;}
 
 
 //controlador
 $barra=[
     [
     "TEXTO"=> "inicio",
-    "ENLACE"=>"/index.php"],
+    "ENLACE"=>"../personalizar/index.php"],
       [
         "TEXTO"=> "Personalizar ",
         "ENLACE"=> "/aplicacion/personalizar/personalizar.php"
@@ -38,7 +40,7 @@ if(isset($_POST["btLimpiar"]))
         $texto=[];
          $_SESSION["texto"]=$texto;
     }
-include_once(dirname(__FILE__) . "../../../cabecera.php");
+
     
 $usuario=getenv("MYSQL_USER");
 

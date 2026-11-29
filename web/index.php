@@ -5,10 +5,6 @@ $barra=[
     [
     "TEXTO"=> "inicio",
     "ENLACE"=>"/index.php"],
-      [
-        "TEXTO"=> "Personalizar ",
-        "ENLACE"=> "/aplicacion/personalizar/index.php"
-    ],
     
 
     

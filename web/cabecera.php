@@ -1,6 +1,29 @@
 <?php 
-include "scripts/clases/Acceso.php";
-include "scripts/clases/ACLArray.php";
+define("RUTABASE", dirname(__FILE__));
+//define("MODO_TRABAJO","produccion"); //en "produccion o en desarrollo
+define("MODO_TRABAJO","desarrollo"); //en "produccion o en desarrollo
+
+if (MODO_TRABAJO=="produccion")
+    error_reporting(0);
+    else 
+        error_reporting(E_ALL);  
+
+    //AutoCarga
+spl_autoload_register(function ($clase){
+     $carpetas=[RUTABASE."/scripts/clases/",
+               RUTABASE."/aplicacion/clases/"];
+    
+     foreach($carpetas as $ruta){
+        $fichero=$ruta.$clase.".php";
+        if (file_exists($fichero)){
+            require_once($fichero);
+            return;
+        }
+    }
+            throw new Exception("La clase $clase no se ha encontrado.");
+        
+});
+
 session_start();
 
 const COLORESFONDO=["white","red","blue","green","black"];
@@ -23,7 +46,7 @@ if(isset($_GET["btLogin"])){
         $codUsuario=$arrayACL->getCodUsuario($user);
         $nombre=$arrayACL->getNombre($codUsuario);
         $acceso->registrarUsuario($user,$nombre,$arrayACL->getPermisos($codUsuario));
-        header("Location:"."./aplicacion/personalizar/index.php");
+        header("Location:"."./aplicacion/personalizar/index.php");exit;
     }
     else {header("Location:"."./index.php");}
 }
@@ -34,28 +57,7 @@ error_reporting(0);
 
 date_default_timezone_set('Europe/Berlin');
 
-define("RUTABASE", dirname(__FILE__));
-//define("MODO_TRABAJO","produccion"); //en "produccion o en desarrollo
-define("MODO_TRABAJO","desarrollo"); //en "produccion o en desarrollo
 
-if (MODO_TRABAJO=="produccion")
-    error_reporting(0);
-    else 
-        error_reporting(E_ALL);  
-
-spl_autoload_register(function ($clase){
-    $ruta=RUTABASE."/scripts/clases/";
-    $fichero=$ruta."$clase.php";
-    
-    if (file_exists($fichero))
-        {
-            require_once($fichero);
-        }
-      else
-        {
-            throw new Exception("La clase $clase no se ha encontrado.");
-        }
-});
 
 include(RUTABASE."/aplicacion/plantilla/plantilla.php");
 

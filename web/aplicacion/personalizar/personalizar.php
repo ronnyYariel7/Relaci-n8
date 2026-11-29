@@ -1,18 +1,30 @@
 <?php
-include "../../scripts/clases/Acceso.php";
+
+include_once(dirname(__FILE__) . "../../../cabecera.php");
+
+//Si no hay Usuario no puede ascedder a la pagina
+if(!$acceso->hayUsuario()){ header("Location:"."../../../index.php");exit;}
+//Si no tiene permiso 1 no puede ascceder a personalizar
+if(!$acceso->puedePermiso(1)){paginaError("No tienes Permisos para Acceder a esta Sección");exit;}
+
 //Obtenemos el valor de la Cookie si no está creada se le asigna Blanco
 // y negro por defecto
-$fondo=(!isset($_COOKIE["Fondo"]))?"white":$_COOKIE["Fondo"];
-$texto=(!isset($_COOKIE["Texto"]))?"black":$_COOKIE["Texto"];
+
+$nick   = $acceso->getNick(); //el nombre de la cokie de cada usuario con su nick
+$cFondo = "Fondo_".$nick;
+$cTexto = "Texto_".$nick;
+
+$fondo=(!isset($_COOKIE[$cFondo]))?"white":$_COOKIE[$cFondo];
+$texto=(!isset($_COOKIE[$cTexto]))?"black":$_COOKIE[$cTexto];
 //Creamos las Dos cookieas con sus valores correspondientes
-setCookie("Fondo",$fondo);
-setCookie("Texto",$texto);
+setcookie($cFondo, $fondo, time()+60*60*24, "/");
+setcookie($cTexto, $texto, time()+60*60*24, "/");
 
 //controlador
 $barra=[
    [
     "TEXTO"=> "inicio",
-    "ENLACE"=>"/index.php"],
+    "ENLACE"=>"./index.php"],
       [
         "TEXTO"=> "Personalizar ",
         "ENLACE"=> "/aplicacion/personalizar/personalizar.php"
@@ -34,19 +46,13 @@ if(isset($_POST["btColores"]))
         $texto=$_POST["colorTexto"];
 
         //Actualizamos valores de las Cookies
-        setCookie("Fondo",$fondo);
-        setCookie("Texto",$texto);
+        setCookie($cFondo,$fondo);
+        setCookie($cTexto,$texto);
       
-        ?>
-            
-        <?php
+        ?><?php
         
         
     }
-
-$acceso=new Acceso();
-if(!$acceso->hayUsuario()) header("Location:"."./index.php");
-include_once(dirname(__FILE__) . "../../../cabecera.php");
 
 
     
@@ -54,29 +60,32 @@ $usuario=getenv("MYSQL_USER");
 
 //dibuja la plantilla de la vista
 inicioCabecera("APLICACION PRIMER TRIMESTRE");
-cabecera();
+cabecera($fondo,$texto);
 finCabecera();
 inicioCuerpo("2DAW APLICACION",$barra);
-cuerpo($fondo,$texto);  //llamo a la vista
+cuerpo();  //llamo a la vista
 finCuerpo();
 // **********************************************************
 
 //vista
-function cabecera() 
-{}
-
-//vista
-function cuerpo($fondo,$texto)
-{
-?>
-
-    <!--Cambiamos los Colres del fondo y texto -->
+function cabecera($fondo,$texto) 
+{?>
+     <!--Cambiamos los Colres del fondo y texto -->
         <style>
                #documento {
                     background-color:<?=$fondo?>;
                     color: <?= $texto?>;
                 }
-        </style>
+        </style><?php
+
+}
+
+//vista
+function cuerpo()
+{
+?>
+
+   
 
     <h1>Personalizar Página</h1><br><br>
 <?php
